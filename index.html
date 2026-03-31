@@ -1,1 +1,1253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f2027" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="SiteInspect" />
+    <title>SiteInspect Pro</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- SignaturePad -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <!-- ═══════════════════════════ SPLASH SCREEN ═══════════════════════════ -->
+    <div id="splash-screen">
+      <div class="splash-inner">
+        <div class="splash-logo">
+          <i class="bi bi-clipboard2-check-fill"></i>
+        </div>
+        <h1>SiteInspect<span>Pro</span></h1>
+        <p>Field Inspection Management</p>
+        <div class="splash-loader">
+          <div class="splash-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ LOGIN SCREEN ═══════════════════════════ -->
+    <div id="login-screen" class="d-none">
+      <div class="login-bg"></div>
+      <div class="login-card">
+        <div class="login-logo">
+          <i class="bi bi-clipboard2-check-fill"></i>
+          <h2>SiteInspect<span>Pro</span></h2>
+        </div>
+        <div
+          id="login-error"
+          class="alert alert-danger d-none py-2 small"
+        ></div>
+        <div class="mb-3">
+          <label
+            class="form-label text-muted small fw-semibold text-uppercase tracking-wide"
+            >Username</label
+          >
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              type="text"
+              id="login-username"
+              class="form-control"
+              placeholder="Enter username"
+              autocomplete="username"
+            />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label
+            class="form-label text-muted small fw-semibold text-uppercase tracking-wide"
+            >Password</label
+          >
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input
+              type="password"
+              id="login-password"
+              class="form-control"
+              placeholder="Enter password"
+              autocomplete="current-password"
+            />
+          </div>
+        </div>
+        <button
+          class="btn btn-primary w-100 btn-login"
+          onclick="Auth.login()"
+          id="login-btn"
+        >
+          <span class="btn-text"
+            ><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span
+          >
+          <span class="btn-loading d-none"
+            ><span class="spinner-border spinner-border-sm"></span> Signing
+            in...</span
+          >
+        </button>
+        <div
+          class="login-offline mt-3 text-center small text-muted d-none"
+          id="offline-notice"
+        >
+          <i class="bi bi-wifi-off me-1"></i>Offline mode — using cached
+          credentials
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ MAIN APP SHELL ═══════════════════════════ -->
+    <div id="app-shell" class="d-none">
+      <!-- TOP NAV -->
+      <nav class="app-navbar navbar navbar-expand-lg">
+        <div class="container-fluid px-3">
+          <span class="navbar-brand">
+            <i class="bi bi-clipboard2-check-fill me-2"></i>SiteInspect<span
+              class="brand-pro"
+              >Pro</span
+            >
+          </span>
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <div id="sync-indicator" class="sync-badge d-none">
+              <i class="bi bi-arrow-repeat spin"></i>
+              <span id="queue-count">0</span>
+            </div>
+            <div id="offline-badge" class="offline-badge d-none">
+              <i class="bi bi-wifi-off"></i> Offline
+            </div>
+            <div class="dropdown">
+              <button
+                class="btn btn-sm user-btn dropdown-toggle"
+                data-bs-toggle="dropdown"
+              >
+                <i class="bi bi-person-circle me-1"></i>
+                <span id="nav-username">User</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <span
+                    class="dropdown-item-text text-muted small"
+                    id="nav-role"
+                    >Role</span
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item" href="#" onclick="App.showSettings()"
+                    ><i class="bi bi-gear me-2"></i>Settings</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#" onclick="Auth.logout()"
+                    ><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- SIDEBAR + CONTENT -->
+      <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="app-sidebar" id="app-sidebar">
+          <nav class="sidebar-nav">
+            <a
+              href="#"
+              class="nav-item active"
+              data-page="dashboard"
+              onclick="App.navigate('dashboard')"
+            >
+              <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item"
+              data-page="inspections"
+              onclick="App.navigate('inspections')"
+            >
+              <i class="bi bi-clipboard2-pulse"></i><span>Inspections</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item"
+              data-page="new-inspection"
+              onclick="App.navigate('new-inspection')"
+            >
+              <i class="bi bi-plus-circle-fill"></i><span>New Inspection</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item"
+              data-page="projects"
+              onclick="App.navigate('projects')"
+            >
+              <i class="bi bi-buildings"></i><span>Projects</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item admin-only d-none"
+              data-page="users"
+              onclick="App.navigate('users')"
+            >
+              <i class="bi bi-people-fill"></i><span>Users</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item"
+              data-page="reports"
+              onclick="App.navigate('reports')"
+            >
+              <i class="bi bi-file-earmark-pdf"></i><span>Reports</span>
+            </a>
+            <a
+              href="#"
+              class="nav-item"
+              data-page="queue"
+              onclick="App.navigate('queue')"
+            >
+              <i class="bi bi-clock-history"></i
+              ><span
+                >Sync Queue
+                <span
+                  id="sidebar-queue-badge"
+                  class="badge bg-warning ms-1 d-none"
+                  >0</span
+                ></span
+              >
+            </a>
+          </nav>
+          <div class="sidebar-footer">
+            <div class="small text-muted">v1.0.0</div>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="app-main" id="app-main">
+          <!-- DASHBOARD PAGE -->
+          <div id="page-dashboard" class="page active">
+            <div class="page-header">
+              <h2><i class="bi bi-grid-1x2-fill me-2"></i>Dashboard</h2>
+              <div class="d-flex gap-2">
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  onclick="App.syncNow()"
+                >
+                  <i class="bi bi-arrow-repeat me-1"></i>Sync
+                </button>
+              </div>
+            </div>
+            <div class="row g-3 mb-4" id="dashboard-stats">
+              <div class="col-6 col-md-3">
+                <div class="stat-card">
+                  <div class="stat-icon bg-primary-soft">
+                    <i class="bi bi-clipboard2-pulse text-primary"></i>
+                  </div>
+                  <div class="stat-value" id="stat-total">0</div>
+                  <div class="stat-label">Total Inspections</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card">
+                  <div class="stat-icon bg-warning-soft">
+                    <i class="bi bi-hourglass-split text-warning"></i>
+                  </div>
+                  <div class="stat-value" id="stat-pending">0</div>
+                  <div class="stat-label">In Progress</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card">
+                  <div class="stat-icon bg-success-soft">
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                  </div>
+                  <div class="stat-value" id="stat-complete">0</div>
+                  <div class="stat-label">Completed</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-card">
+                  <div class="stat-icon bg-danger-soft">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                  </div>
+                  <div class="stat-value" id="stat-issues">0</div>
+                  <div class="stat-label">Issues Found</div>
+                </div>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-12 col-lg-8">
+                <div class="card-panel">
+                  <div class="panel-header">
+                    <h5>
+                      <i class="bi bi-clock-history me-2"></i>Recent Inspections
+                    </h5>
+                  </div>
+                  <div id="recent-inspections-list">
+                    <div class="empty-state">
+                      <i class="bi bi-clipboard2"></i>
+                      <p>No recent inspections</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="card-panel">
+                  <div class="panel-header">
+                    <h5><i class="bi bi-buildings me-2"></i>Projects</h5>
+                  </div>
+                  <div id="project-summary-list">
+                    <div class="empty-state">
+                      <i class="bi bi-buildings"></i>
+                      <p>No projects</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INSPECTIONS LIST PAGE -->
+          <div id="page-inspections" class="page">
+            <div class="page-header">
+              <h2><i class="bi bi-clipboard2-pulse me-2"></i>Inspections</h2>
+              <button
+                class="btn btn-primary btn-sm"
+                onclick="App.navigate('new-inspection')"
+              >
+                <i class="bi bi-plus-lg me-1"></i>New
+              </button>
+            </div>
+            <!-- Filters -->
+            <div class="filter-bar mb-3">
+              <div class="row g-2">
+                <div class="col-12 col-md-4">
+                  <select
+                    class="form-select form-select-sm"
+                    id="filter-project"
+                    onchange="Inspections.applyFilters()"
+                  >
+                    <option value="">All Projects</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3">
+                  <select
+                    class="form-select form-select-sm"
+                    id="filter-status"
+                    onchange="Inspections.applyFilters()"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="submitted">Submitted</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3">
+                  <select
+                    class="form-select form-select-sm"
+                    id="filter-location"
+                    onchange="Inspections.applyFilters()"
+                  >
+                    <option value="">All Locations</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-2">
+                  <button
+                    class="btn btn-sm btn-outline-secondary w-100"
+                    onclick="Inspections.clearFilters()"
+                  >
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                  </button>
+                </div>
+              </div>
+              <div class="row g-2 mt-1">
+                <div class="col-12">
+                  <input
+                    type="search"
+                    class="form-control form-control-sm"
+                    id="filter-search"
+                    placeholder="Search inspections..."
+                    oninput="Inspections.applyFilters()"
+                  />
+                </div>
+              </div>
+            </div>
+            <div id="inspections-list">
+              <div class="empty-state">
+                <i class="bi bi-clipboard2"></i>
+                <p>No inspections found</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- NEW / EDIT INSPECTION WIZARD -->
+          <div id="page-new-inspection" class="page">
+            <div class="page-header">
+              <h2 id="wizard-title">
+                <i class="bi bi-plus-circle me-2"></i>New Inspection
+              </h2>
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                onclick="App.navigate('inspections')"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <!-- Wizard Steps -->
+            <div class="wizard-steps mb-4">
+              <div
+                class="wizard-step active"
+                id="ws-1"
+                onclick="Wizard.goTo(1)"
+              >
+                <div class="step-num">1</div>
+                <span>Details</span>
+              </div>
+              <div class="wizard-step" id="ws-2" onclick="Wizard.goTo(2)">
+                <div class="step-num">2</div>
+                <span>Checklist</span>
+              </div>
+              <div class="wizard-step" id="ws-3" onclick="Wizard.goTo(3)">
+                <div class="step-num">3</div>
+                <span>Media</span>
+              </div>
+              <div class="wizard-step" id="ws-4" onclick="Wizard.goTo(4)">
+                <div class="step-num">4</div>
+                <span>Signature</span>
+              </div>
+              <div class="wizard-step" id="ws-5" onclick="Wizard.goTo(5)">
+                <div class="step-num">5</div>
+                <span>Review</span>
+              </div>
+            </div>
+
+            <!-- Step 1: Details -->
+            <div class="wizard-page" id="wp-1">
+              <div class="card-panel">
+                <div class="panel-header">
+                  <h5>
+                    <i class="bi bi-info-circle me-2"></i>Inspection Details
+                  </h5>
+                </div>
+                <div class="panel-body">
+                  <input type="hidden" id="insp-id" />
+                  <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Project <span class="text-danger">*</span></label
+                      >
+                      <select class="form-select" id="insp-project" required>
+                        <option value="">Select Project</option>
+                      </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Inspection Type
+                        <span class="text-danger">*</span></label
+                      >
+                      <select class="form-select" id="insp-type" required>
+                        <option value="">Select Type</option>
+                        <option value="safety">Safety Inspection</option>
+                        <option value="quality">Quality Control</option>
+                        <option value="progress">Progress Check</option>
+                        <option value="environmental">Environmental</option>
+                        <option value="structural">Structural</option>
+                        <option value="fire">Fire Safety</option>
+                        <option value="electrical">Electrical</option>
+                        <option value="plumbing">Plumbing</option>
+                        <option value="general">General</option>
+                      </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Location / Area</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="insp-location"
+                        placeholder="e.g. Level 3 - East Wing"
+                      />
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Inspector Name
+                        <span class="text-danger">*</span></label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="insp-inspector"
+                        placeholder="Inspector name"
+                      />
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold">Date & Time</label>
+                      <input
+                        type="datetime-local"
+                        class="form-control"
+                        id="insp-datetime"
+                      />
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold">Status</label>
+                      <select class="form-select" id="insp-status">
+                        <option value="draft">Draft</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label fw-semibold"
+                        >Description / Notes</label
+                      >
+                      <textarea
+                        class="form-control"
+                        id="insp-notes"
+                        rows="3"
+                        placeholder="Describe the inspection scope..."
+                      ></textarea>
+                    </div>
+                    <div class="col-12">
+                      <div class="gps-card">
+                        <div
+                          class="d-flex align-items-center justify-content-between"
+                        >
+                          <div>
+                            <strong
+                              ><i
+                                class="bi bi-geo-alt-fill text-danger me-2"
+                              ></i
+                              >GPS Location</strong
+                            >
+                            <div class="small text-muted" id="gps-status">
+                              Not captured
+                            </div>
+                          </div>
+                          <button
+                            class="btn btn-sm btn-outline-primary"
+                            onclick="GPS.capture()"
+                          >
+                            <i class="bi bi-crosshair2 me-1"></i>Capture GPS
+                          </button>
+                        </div>
+                        <input type="hidden" id="insp-lat" />
+                        <input type="hidden" id="insp-lng" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wizard-nav mt-3">
+                <div></div>
+                <button class="btn btn-primary" onclick="Wizard.next()">
+                  Next <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Checklist -->
+            <div class="wizard-page d-none" id="wp-2">
+              <div class="card-panel">
+                <div class="panel-header">
+                  <h5>
+                    <i class="bi bi-list-check me-2"></i>Inspection Checklist
+                  </h5>
+                  <button
+                    class="btn btn-sm btn-outline-primary"
+                    onclick="Checklist.addItem()"
+                  >
+                    <i class="bi bi-plus-lg"></i> Add Item
+                  </button>
+                </div>
+                <div class="panel-body">
+                  <div id="checklist-items">
+                    <div class="empty-state small">
+                      <i class="bi bi-list-check"></i>
+                      <p>No checklist items. Select a type or add manually.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wizard-nav mt-3">
+                <button
+                  class="btn btn-outline-secondary"
+                  onclick="Wizard.prev()"
+                >
+                  <i class="bi bi-arrow-left me-1"></i>Back
+                </button>
+                <button class="btn btn-primary" onclick="Wizard.next()">
+                  Next <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Media -->
+            <div class="wizard-page d-none" id="wp-3">
+              <div class="card-panel">
+                <div class="panel-header">
+                  <h5><i class="bi bi-images me-2"></i>Photos & Files</h5>
+                </div>
+                <div class="panel-body">
+                  <div
+                    class="upload-zone"
+                    id="upload-zone"
+                    ondragover="Media.dragOver(event)"
+                    ondrop="Media.drop(event)"
+                    onclick="document.getElementById('file-input').click()"
+                  >
+                    <i class="bi bi-cloud-upload display-6 text-muted"></i>
+                    <p class="mb-1 fw-semibold">Drag & drop files here</p>
+                    <p class="small text-muted">or click to browse</p>
+                    <input
+                      type="file"
+                      id="file-input"
+                      class="d-none"
+                      multiple
+                      accept="image/*,application/pdf"
+                      onchange="Media.handleFiles(this.files)"
+                    />
+                  </div>
+                  <div class="mt-3 d-flex gap-2">
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      onclick="Media.openCamera()"
+                    >
+                      <i class="bi bi-camera-fill me-1"></i>Take Photo
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-secondary"
+                      onclick="document.getElementById('file-input').click()"
+                    >
+                      <i class="bi bi-paperclip me-1"></i>Browse Files
+                    </button>
+                  </div>
+                  <div class="media-grid mt-3" id="media-grid"></div>
+                </div>
+              </div>
+              <div class="wizard-nav mt-3">
+                <button
+                  class="btn btn-outline-secondary"
+                  onclick="Wizard.prev()"
+                >
+                  <i class="bi bi-arrow-left me-1"></i>Back
+                </button>
+                <button class="btn btn-primary" onclick="Wizard.next()">
+                  Next <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 4: Signature -->
+            <div class="wizard-page d-none" id="wp-4">
+              <div class="card-panel">
+                <div class="panel-header">
+                  <h5><i class="bi bi-pen-fill me-2"></i>Signatures</h5>
+                </div>
+                <div class="panel-body">
+                  <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Inspector Signature</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control mb-2"
+                        id="sig-inspector-name"
+                        placeholder="Inspector name"
+                      />
+                      <div class="sig-container">
+                        <canvas id="sig-inspector" class="sig-canvas"></canvas>
+                      </div>
+                      <div class="d-flex gap-2 mt-2">
+                        <button
+                          class="btn btn-sm btn-outline-danger"
+                          onclick="Signature.clear('inspector')"
+                        >
+                          <i class="bi bi-trash me-1"></i>Clear
+                        </button>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Client / Witness Signature</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control mb-2"
+                        id="sig-client-name"
+                        placeholder="Client name"
+                      />
+                      <div class="sig-container">
+                        <canvas id="sig-client" class="sig-canvas"></canvas>
+                      </div>
+                      <div class="d-flex gap-2 mt-2">
+                        <button
+                          class="btn btn-sm btn-outline-danger"
+                          onclick="Signature.clear('client')"
+                        >
+                          <i class="bi bi-trash me-1"></i>Clear
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wizard-nav mt-3">
+                <button
+                  class="btn btn-outline-secondary"
+                  onclick="Wizard.prev()"
+                >
+                  <i class="bi bi-arrow-left me-1"></i>Back
+                </button>
+                <button class="btn btn-primary" onclick="Wizard.next()">
+                  Next <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 5: Review & Submit -->
+            <div class="wizard-page d-none" id="wp-5">
+              <div class="card-panel">
+                <div class="panel-header">
+                  <h5><i class="bi bi-check2-all me-2"></i>Review & Submit</h5>
+                </div>
+                <div class="panel-body" id="review-content">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+              <div class="wizard-nav mt-3">
+                <button
+                  class="btn btn-outline-secondary"
+                  onclick="Wizard.prev()"
+                >
+                  <i class="bi bi-arrow-left me-1"></i>Back
+                </button>
+                <div class="d-flex gap-2">
+                  <button
+                    class="btn btn-outline-primary"
+                    onclick="Inspections.saveDraft()"
+                  >
+                    <i class="bi bi-floppy me-1"></i>Save Draft
+                  </button>
+                  <button
+                    class="btn btn-success"
+                    onclick="Inspections.submit()"
+                  >
+                    <i class="bi bi-send-fill me-1"></i>Submit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROJECTS PAGE -->
+          <div id="page-projects" class="page">
+            <div class="page-header">
+              <h2><i class="bi bi-buildings me-2"></i>Projects</h2>
+              <button
+                class="btn btn-primary btn-sm admin-only"
+                onclick="Projects.openModal()"
+              >
+                <i class="bi bi-plus-lg me-1"></i>New Project
+              </button>
+            </div>
+            <div id="projects-list">
+              <div class="empty-state">
+                <i class="bi bi-buildings"></i>
+                <p>No projects</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- USERS PAGE (Admin only) -->
+          <div id="page-users" class="page admin-only">
+            <div class="page-header">
+              <h2><i class="bi bi-people-fill me-2"></i>User Management</h2>
+              <button
+                class="btn btn-primary btn-sm"
+                onclick="Users.openModal()"
+              >
+                <i class="bi bi-person-plus me-1"></i>Add User
+              </button>
+            </div>
+            <div id="users-list">
+              <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <p>No users</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORTS PAGE -->
+          <div id="page-reports" class="page">
+            <div class="page-header">
+              <h2><i class="bi bi-file-earmark-pdf me-2"></i>Reports</h2>
+            </div>
+            <div class="card-panel mb-3">
+              <div class="panel-body">
+                <div class="row g-3">
+                  <div class="col-12 col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Select Inspection</label
+                    >
+                    <select class="form-select" id="report-inspection">
+                      <option value="">Select inspection...</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Report Template</label
+                    >
+                    <select class="form-select" id="report-template">
+                      <option value="standard">Standard Report</option>
+                      <option value="summary">Summary Report</option>
+                      <option value="detailed">Detailed Report</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-4 d-flex align-items-end gap-2">
+                    <button
+                      class="btn btn-danger"
+                      onclick="Reports.generatePDF()"
+                    >
+                      <i class="bi bi-file-earmark-pdf me-1"></i>Generate PDF
+                    </button>
+                    <button
+                      class="btn btn-primary"
+                      onclick="Reports.emailPDF()"
+                    >
+                      <i class="bi bi-envelope me-1"></i>Email PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="reports-list">
+              <div class="empty-state">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <p>No completed inspections for reports</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SYNC QUEUE PAGE -->
+          <div id="page-queue" class="page">
+            <div class="page-header">
+              <h2><i class="bi bi-clock-history me-2"></i>Sync Queue</h2>
+              <button class="btn btn-primary btn-sm" onclick="App.syncNow()">
+                <i class="bi bi-arrow-repeat me-1"></i>Sync Now
+              </button>
+            </div>
+            <div id="queue-list">
+              <div class="empty-state">
+                <i class="bi bi-check2-all"></i>
+                <p>All synced!</p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- BOTTOM NAV (mobile) -->
+      <nav class="bottom-nav d-md-none">
+        <a
+          href="#"
+          class="bottom-nav-item active"
+          data-page="dashboard"
+          onclick="App.navigate('dashboard')"
+        >
+          <i class="bi bi-grid-1x2-fill"></i><span>Home</span>
+        </a>
+        <a
+          href="#"
+          class="bottom-nav-item"
+          data-page="inspections"
+          onclick="App.navigate('inspections')"
+        >
+          <i class="bi bi-clipboard2-pulse"></i><span>Inspect</span>
+        </a>
+        <a
+          href="#"
+          class="bottom-nav-item"
+          data-page="new-inspection"
+          onclick="App.navigate('new-inspection')"
+        >
+          <div class="fab-btn"><i class="bi bi-plus-lg"></i></div>
+        </a>
+        <a
+          href="#"
+          class="bottom-nav-item"
+          data-page="reports"
+          onclick="App.navigate('reports')"
+        >
+          <i class="bi bi-file-earmark-pdf"></i><span>Reports</span>
+        </a>
+        <a
+          href="#"
+          class="bottom-nav-item"
+          data-page="queue"
+          onclick="App.navigate('queue')"
+        >
+          <i class="bi bi-clock-history"></i><span>Queue</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- ═══════════════════════════ MODALS ═══════════════════════════ -->
+
+    <!-- Camera Modal -->
+    <div class="modal fade" id="camera-modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-camera-fill me-2"></i>Take Photo
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body p-0">
+            <div class="camera-view">
+              <video id="camera-video" autoplay playsinline></video>
+              <canvas id="camera-canvas" class="d-none"></canvas>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="Media.capturePhoto()">
+              <i class="bi bi-camera me-1"></i>Capture
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div class="modal fade" id="project-modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="project-modal-title">New Project</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="project-id" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Project Name <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="project-name"
+                placeholder="Project name"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Client</label>
+              <input
+                type="text"
+                class="form-control"
+                id="project-client"
+                placeholder="Client name"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Location</label>
+              <input
+                type="text"
+                class="form-control"
+                id="project-location"
+                placeholder="Site address"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Status</label>
+              <select class="form-select" id="project-status">
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="on-hold">On Hold</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea
+                class="form-control"
+                id="project-desc"
+                rows="2"
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="Projects.save()">
+              Save Project
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal fade" id="user-modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="user-modal-title">Add User</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="user-id" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Full Name <span class="text-danger">*</span></label
+              >
+              <input type="text" class="form-control" id="user-name" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Username <span class="text-danger">*</span></label
+              >
+              <input type="text" class="form-control" id="user-username" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="user-password"
+                placeholder="Leave blank to keep current"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" id="user-email" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Role <span class="text-danger">*</span></label
+              >
+              <select class="form-select" id="user-role">
+                <option value="inspector">Inspector</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="Users.save()">
+              Save User
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settings-modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-gear me-2"></i>Settings</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Backend API URL <span class="text-danger">*</span></label
+              >
+              <input
+                type="url"
+                class="form-control"
+                id="setting-api-url"
+                placeholder="https://script.google.com/macros/s/..."
+              />
+              <div class="form-text">
+                Your Google Apps Script deployment URL
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Company Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="setting-company"
+                placeholder="Your company name"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Company Logo URL</label>
+              <input
+                type="url"
+                class="form-control"
+                id="setting-logo"
+                placeholder="https://..."
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold"
+                >Report Email Recipients</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="setting-email"
+                placeholder="email1@co.com, email2@co.com"
+              />
+            </div>
+            <hr />
+            <div class="d-flex gap-2">
+              <button
+                class="btn btn-sm btn-outline-warning"
+                onclick="Cache.clearAll()"
+              >
+                <i class="bi bi-trash me-1"></i>Clear Cache
+              </button>
+              <button
+                class="btn btn-sm btn-outline-info"
+                onclick="App.exportData()"
+              >
+                <i class="bi bi-download me-1"></i>Export Local Data
+              </button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="App.saveSettings()">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Modal -->
+    <div class="modal fade" id="email-modal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-envelope me-2"></i>Email Report
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Recipients</label>
+              <input
+                type="text"
+                class="form-control"
+                id="email-to"
+                placeholder="email1@example.com, email2@example.com"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Subject</label>
+              <input type="text" class="form-control" id="email-subject" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Message</label>
+              <textarea
+                class="form-control"
+                id="email-body"
+                rows="4"
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="Reports.sendEmail()">
+              <i class="bi bi-send me-1"></i>Send
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+      id="toast-container"
+      style="z-index: 9999"
+    ></div>
+
+    <!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <!-- App JS -->
+    <script src="js/config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/gps.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/signature.js"></script>
+    <script src="js/checklist.js"></script>
+    <script src="js/wizard.js"></script>
+    <script src="js/inspections.js"></script>
+    <script src="js/projects.js"></script>
+    <script src="js/users.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/queue.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
