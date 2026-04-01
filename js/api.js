@@ -9,21 +9,34 @@ const API = (() => {
 
   async function request(action, data = {}, method = 'POST') {
     const url = Config.getApiUrl();
-    if (!url) throw new Error('API URL not configured. Please set it in Settings.');
+    if (!url) throw new Error('API URL not configured. Go to Settings and paste your Apps Script URL.');
 
     const payload = { action, ...data };
 
-    const options = {
-      method,
-      headers: { 'Content-Type': 'text/plain' }, // required for CORS with Apps Script
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(20000),
-    };
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        // Apps Script requires text/plain to avoid CORS preflight
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(25000),
+      });
+    } catch (fetchErr) {
+      throw new Error(`Network error (${action}): ${fetchErr.message}`);
+    }
 
-    const res  = await fetch(url, options);
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-    const json = await res.json();
-    if (!json.success) throw new Error(json.error || 'Backend error');
+    if (!res.ok) throw new Error(`HTTP ${res.status} on action "${action}"`);
+
+    let json;
+    try {
+      json = await res.json();
+    } catch (parseErr) {
+      const text = await res.text().catch(() => '');
+      throw new Error(`Bad JSON from server (${action}): ${text.slice(0, 120)}`);
+    }
+
+    if (!json.success) throw new Error(json.error || `Backend error on action "${action}"`);
     return json.data;
   }
 

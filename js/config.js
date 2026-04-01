@@ -10,11 +10,11 @@ const Config = {
   // ── BACKEND ENDPOINT ─────────────────────────────────────────────────────
   // Paste your Google Apps Script deployment URL here.
   // Format: https://script.google.com/macros/s/SCRIPT_ID/exec
-  API_URL: localStorage.getItem('si_api_url') || '',
+  API_URL: localStorage.getItem('si_api_url') || 'https://script.google.com/macros/s/AKfycbw0lcpRwHiKkbl6vBheHIVyXVbaEKTSP7Y7vRRNM7134C-lAvi_1Mj28kKY_8D7wtjx/exec',
 
   // ── APP SETTINGS ─────────────────────────────────────────────────────────
   APP_NAME:    'SiteInspect Pro',
-  APP_VERSION: '1.0.0',
+  APP_VERSION: '2.0.0',
 
   // ── CACHE KEYS ────────────────────────────────────────────────────────────
   KEYS: {

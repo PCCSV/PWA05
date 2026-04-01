@@ -8,25 +8,47 @@ const Projects = (() => {
   let _modal = null;
 
   async function load() {
+    // 1. Try local IndexedDB first
     _all = await DB.getAll('projects');
+
+    // 2. Fall back to localStorage cache if IDB empty
     if (!_all.length) {
       const cached = localStorage.getItem(Config.KEYS.PROJECTS);
-      if (cached) _all = JSON.parse(cached);
+      if (cached) {
+        try {
+          _all = JSON.parse(cached);
+          // Re-hydrate IDB from cache so future reads are consistent
+          for (const p of _all) await DB.put('projects', p);
+        } catch (e) { _all = []; }
+      }
     }
+
     render();
     populateDropdowns();
+
+    // 3. Always attempt a remote refresh (awaited so dropdowns stay correct)
+    await refresh();
   }
 
   async function refresh() {
     if (!navigator.onLine) return;
+    const url = Config.getApiUrl();
+    if (!url) return; // no endpoint configured yet
+
     try {
       const remote = await API.getProjects();
+      if (!Array.isArray(remote)) return;
+
+      // Merge remote into local: remote is authoritative
       for (const p of remote) await DB.put('projects', p);
       _all = await DB.getAll('projects');
       localStorage.setItem(Config.KEYS.PROJECTS, JSON.stringify(_all));
       render();
       populateDropdowns();
-    } catch (e) {}
+    } catch (e) {
+      // Surface the error so developers can see it; don't silently swallow
+      console.warn('Projects.refresh() failed:', e.message);
+    }
   }
 
   function populateDropdowns() {

@@ -41,22 +41,13 @@ const App = (() => {
     // Set default datetime
     document.getElementById('insp-datetime').value = new Date().toISOString().slice(0, 16);
 
-    // Load data
-    await Promise.all([
-      DB.open(),
-      Queue.load(),
-    ]);
-
-    await Projects.load();
-    await Inspections.load();
+    // Load data — Projects.load() internally awaits remote refresh,
+    // so dropdowns are always populated before Inspections tries to use them.
+    await DB.open();
+    await Queue.load();
+    await Projects.load();         // fetches remote + populates all dropdowns
+    await Inspections.load();      // now safe to reference project names
     if (Auth.isAdmin()) await Users.load();
-
-    // Kick off remote sync
-    if (navigator.onLine) {
-      Projects.refresh();
-      Inspections.refresh();
-      if (Auth.isAdmin()) Users.refresh();
-    }
 
     updateOnlineStatus();
     navigate('dashboard');

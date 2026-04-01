@@ -18,22 +18,26 @@ const Inspections = (() => {
 
   async function refresh() {
     if (!navigator.onLine) { App.toast('Offline — showing cached data', 'info'); return; }
+    const url = Config.getApiUrl();
+    if (!url) return;
     try {
       const remote = await API.getInspections();
-      // Merge: remote wins for synced items; keep local drafts
-      const localDrafts = _all.filter(i => i.syncStatus === 'pending');
+      if (!Array.isArray(remote)) return;
+      // Merge: remote wins for synced items; preserve local pending drafts
+      const localPending = _all.filter(i => i.syncStatus === 'pending');
       for (const r of remote) {
         await DB.put('inspections', { ...r, syncStatus: 'synced' });
       }
-      for (const d of localDrafts) {
+      for (const d of localPending) {
         await DB.put('inspections', d);
       }
       _all = await DB.getAll('inspections');
-      // Cache for offline
       localStorage.setItem(Config.KEYS.INSPECTIONS, JSON.stringify(_all));
       renderList();
       updateDashboard();
+      populateReportDropdown();
     } catch (e) {
+      console.warn('Inspections.refresh() failed:', e.message);
       App.toast('Sync failed: ' + e.message, 'danger');
     }
   }
@@ -190,17 +194,11 @@ const Inspections = (() => {
   }
 
   function populateFilterDropdowns() {
-    // Projects
-    const projects = JSON.parse(localStorage.getItem(Config.KEYS.PROJECTS) || '[]');
-    const pSel     = document.getElementById('filter-project');
-    if (pSel) {
-      const cur = pSel.value;
-      pSel.innerHTML = '<option value="">All Projects</option>' +
-        projects.map(p => `<option value="${p.id}" ${cur===p.id?'selected':''}>${p.name}</option>`).join('');
-    }
+    // Project dropdown is owned by Projects module — just call it
+    Projects.populateDropdowns();
 
-    // Unique locations
-    const locs  = [...new Set(_all.map(i => i.location).filter(Boolean))];
+    // Unique locations from loaded inspections
+    const locs  = [...new Set(_all.map(i => i.location).filter(Boolean))].sort();
     const lSel  = document.getElementById('filter-location');
     if (lSel) {
       const cur = lSel.value;
